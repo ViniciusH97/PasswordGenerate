@@ -11,7 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
     var Spaces = /\s/.test(password);
     var tip = '';
 
-    window.electron.getCommonPasswords().then(commonPasswords => {
+    var listaComuns = (window.electron && window.electron.getCommonPasswords)
+      ? window.electron.getCommonPasswords()
+      : Promise.resolve([]);
+    listaComuns.then(commonPasswords => {
       if (commonPasswords.includes(password)) {
         strength = 'fraca';
         tip = 'ATENÇÃO! Esta senha é muito comum, ela pode ser descoberta instantâneamente';
@@ -31,24 +34,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       strengthBadge.className = '';
       strengthBadge.classList.add('password-strength-' + strength);
-      strengthBadge.innerHTML = `Força da Senha: ${strength.charAt(0).toUpperCase() + strength.slice(1)}<br>${tip}`;
+      strengthBadge.innerText = `Força da Senha: ${strength.charAt(0).toUpperCase() + strength.slice(1)}\n${tip}`;
     });
   }
 
   window.GeneratePassword = function () {
+    var campo = document.getElementById("generatedPassword");
     var length = parseInt(document.getElementById("passwordLength").value, 10);
 
-    if (isNaN(length) || length <= 0) length = 12;
-    
-    var charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*(),.?\":{}|<>";
-    var password = "";
-
-    for (var i = 0, n = charset.length; i < length; ++i) {
-      password += charset.charAt(Math.floor(Math.random() * n));
+    try {
+      // Aleatoriedade criptografica com rejection sampling (password.js).
+      campo.value = window.PasswordGenerate.gerarSenha(length);
+    } catch (erro) {
+      campo.value = "";
+      campo.placeholder = "Comprimento entre 8 e 128 caracteres";
     }
-
-    console.log('Generated Password:', password);
-    document.getElementById("generatedPassword").value = password;
   }
 
   window.toggleTheme = function () {

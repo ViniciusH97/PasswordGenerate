@@ -1,70 +1,58 @@
-# PasswordGenerate - Verificador e Gerador de Senhas Seguras
+# PasswordGenerate — Verificador e Gerador de Senhas
 
-## Descrição
+Aplicação desktop em Electron, criada na disciplina de Engenharia de
+Software II, para verificar a força de uma senha e gerar senhas fortes.
+Tudo roda localmente: nenhuma senha digitada ou gerada sai do dispositivo
+nem é registrada em log.
 
-A ideia inicial seria elaborar um projeto voltado a segurança da informação, com isso pensei em desenvolver a aplicação PasswordGenerate, que foi desenvolvida durante a disciplina Engenharia de Software II para demonstrar ao usuário a força de sua senha e também gerar uma senha conforme a quantidade de caracteres que o usuário preferir. Ressalva, que o tamanho recomendado para garantir a segurança da senha, é definir 12 caracteres.
+## O que faz
 
-1. **Verificação de Senhas**: Permite que os usuários verifiquem a força de suas senhas e identifiquem se elas são comuns ou fracas. A aplicação utiliza uma lista de senhas comuns para comparar com a senha inserida pelo usuário e fornece feedback sobre a segurança da senha.
+- **Gerador:** senhas de 8 a 128 caracteres (padrão 16), com pelo menos uma
+  minúscula, uma maiúscula, um número e um símbolo.
+- **Verificador:** classifica a senha como fraca, média ou forte por
+  comprimento e classes de caracteres, e compara com uma lista local de
+  senhas comuns (`wordlist/`).
 
-2. **Geração de Senhas**: Auxilia os usuários na criação de senhas fortes e seguras, que atendem a critérios específicos de comprimento, complexidade e diversidade de caracteres.
+## Decisões de segurança
 
-## Tecnologias Utilizadas
+- A geração usa **`crypto.getRandomValues`** (aleatoriedade criptográfica),
+  nunca `Math.random()`, que é previsível e inadequado para senhas.
+- A escolha de cada caractere usa **rejection sampling**, para não enviesar
+  os primeiros caracteres do conjunto (viés de módulo).
+- A senha gerada **não é impressa no console** nem enviada a servidor algum.
+- No Electron, a lista de senhas comuns é lida pelo processo principal e
+  entregue via `contextBridge`, com `nodeIntegration` desligado e
+  `contextIsolation` ligado.
 
-- Electron: Framework para criar aplicações de desktop com tecnologias web (HTML, CSS, JavaScript).
-- JavaScript: Lógica de programação da aplicação.
-- HTML/CSS: Estrutura e estilização da interface gráfica.
+A lógica de geração fica isolada em [`password.js`](password.js), sem
+dependência de interface, e é coberta por testes.
 
-## Funcionalidades
-
-- **Verificador de Senhas**: Avalia a força da senha baseada em:
-  - Comprimento da senha.
-  - Presença de caracteres especiais.
-  - Inclusão de letras maiúsculas e minúsculas.
-  - Presença de números.
-  - Verificação com uma lista de senhas comuns.
-
-- **Gerador de Senhas**: Gera senhas aleatórias com base em critérios definidos para garantir a segurança e a robustez das senhas criadas.
-
-## Como Funciona
-
-1. **Verificação de Senhas**:
-   - O usuário insere uma senha em um campo de texto.
-   - A aplicação verifica se a senha está presente em uma lista de senhas comuns.
-   - A força da senha é avaliada e exibida ao usuário, indicando se a senha é fraca, média ou forte.
-
-2. **Geração de Senhas**:
-   - O usuário pode solicitar a geração de uma nova senha.
-   - A aplicação gera uma senha que atende aos critérios de segurança e exibe ao usuário.
-  
-## Observações importantes
-
-- **Verificação de Senha:** A funcionalidade de verificação de senha, faz a validação de uma senha gerada e verifica se atende aos critérios de segurança, não está funcionando corretamente quando o projeto é executado como uma aplicação web. Isso ocorre porque o Electron precisa ser empacotado e executado como uma aplicação desktop para acessar certas funcionalidades locais e realizar a verificação de forma apropriada.
-
-- **Hospedagem:** Este projeto é desenvolvido com o Electron, uma tecnologia que permite criar aplicativos de desktop. Isso significa que a aplicação não pode ser hospedada diretamente no GitHub Pages, pois o Electron requer um ambiente que suporte o uso de Node.js e recursos nativos do sistema operacional.
-
-### Como Rodar Localmente
-
-Para executar o aplicativo em sua máquina, siga o passo a passo abaixo:
-
-Clonar o repositório:
+## Como rodar
 
 ```bash
 git clone https://github.com/ViniciusH97/PasswordGenerate.git
-```
-
-Instalar as dependências: No diretório do projeto, execute:
-
-```bash
+cd PasswordGenerate
 npm install
-```
-
-Rodar o aplicativo: Após instalar as dependências, execute o seguinte comando para iniciar o aplicativo Electron:
-
-```bash
 npm start
 ```
 
-### Considerações Finais
+Abrir o `index.html` direto no navegador também funciona para gerar senhas;
+só a comparação com a lista de senhas comuns depende do Electron.
 
-Caso queira rodar este projeto localmente em seu computador, siga as etapas acima.
-Agradeço pela compreensão!
+## Testes
+
+```bash
+npm test
+```
+
+Os testes (`tests/password.test.js`, com o runner nativo do Node) cobrem
+comprimento, garantia das quatro classes, unicidade, rejeição de
+comprimentos inválidos e a estimativa de entropia.
+
+## Limitações
+
+- O verificador é uma heurística educacional (comprimento + classes + lista
+  de senhas comuns), não um estimador de força como o zxcvbn: uma senha
+  longa e previsível pode ser classificada como forte.
+- Para uso real, prefira um gerenciador de senhas com gerador próprio e
+  MFA ativado nas contas.
