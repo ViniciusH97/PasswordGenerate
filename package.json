@@ -3,9 +3,11 @@
     "version": "1.0.0",
     "main": "main.js",
     "scripts": {
-        "start": "electron ."
+        "start": "electron .",
+        "test": "node --test tests/password.test.js"
     },
     "devDependencies": {
         "electron": "^31.3.1"
-    }
+    },
+    "description": "Verificador e gerador de senhas com aleatoriedade criptografica (Electron)"
 }
